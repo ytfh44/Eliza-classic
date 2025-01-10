@@ -157,6 +157,18 @@ impl TopicPass {
                 Topic::General => {
                     keywords.extend(vec!["这个", "那个", "事情", "问题", "情况", "状况"]);
                 }
+                Topic::MentalHealth => {
+                    keywords.extend(vec!["心理", "精神", "压力", "焦虑", "抑郁", "烦恼", "困扰", "心情"]);
+                }
+                Topic::EmotionalCrisis => {
+                    keywords.extend(vec!["崩溃", "绝望", "痛苦", "受不了", "撑不住", "活不下去"]);
+                }
+                Topic::SuicidalThought => {
+                    keywords.extend(vec!["自杀", "轻生", "死", "结束生命", "不想活"]);
+                }
+                Topic::Future => {
+                    keywords.extend(vec!["未来", "将来", "前途", "发展", "规划", "计划", "展望"]);
+                }
             }
             topic_keywords.insert(topic.clone(), keywords.into_iter().map(String::from).collect());
         }

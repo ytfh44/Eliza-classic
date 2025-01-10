@@ -1,4 +1,5 @@
 use std::hash::Hash;
+use std::fmt;
 
 // 情感类型
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -8,42 +9,58 @@ pub enum Emotion {
     Neutral,
 }
 
+impl fmt::Display for Emotion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Emotion::Positive(word) => write!(f, "{}", word),
+            Emotion::Negative(word) => write!(f, "{}", word),
+            Emotion::Neutral => write!(f, "平静"),
+        }
+    }
+}
+
 // 话题类型
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Topic {
-    Greeting,
-    Family,
-    Work,
-    Study,
-    Relationship,
-    SelfIdentity,
-    Aspiration,
-    TimeRelated,
-    Comparison,
-    LifeStyle,
-    Health,
-    PhysicalSymptom,  // 新增：生理症状
-    Finance,
-    Career,
-    Hobby,
-    Question,
-    General,
+    Study,          // 学习
+    Work,           // 工作
+    Relationship,   // 人际关系
+    Family,         // 家庭
+    Health,         // 健康
+    Hobby,          // 兴趣爱好
+    Future,         // 未来规划
+    MentalHealth,   // 心理健康
+    EmotionalCrisis, // 情感危机
+    SuicidalThought, // 自杀倾向
+    PhysicalSymptom, // 身体症状
+    Greeting,       // 打招呼
+    SelfIdentity,   // 自我认知
+    Aspiration,     // 理想抱负
+    TimeRelated,    // 时间相关
+    Comparison,     // 比较
+    LifeStyle,      // 生活方式
+    Finance,        // 财务
+    Career,         // 职业发展
+    Question,       // 问题
+    General,        // 通用话题
 }
 
 // 回应类型
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ResponseType {
-    Support,
-    Explore,
-    Guide,
-    Challenge,
-    Reframe,
-    Empathize,
-    Encourage,
-    Clarify,
-    Summarize,
-    MedicalAdvice,
-    Combined,
+    Support,        // 支持
+    Explore,        // 探索
+    Guide,          // 引导
+    Challenge,      // 挑战
+    Reframe,        // 重构
+    Empathize,      // 共情
+    Encourage,      // 鼓励
+    Clarify,        // 澄清
+    Summarize,      // 总结
+    MedicalAdvice,  // 医疗建议
+    EmergencyHelp,  // 紧急帮助
+    EmotionalSupport, // 情感支持
+    Combined,       // 组合回应
 }
 
 // 语言结构类型

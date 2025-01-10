@@ -23,21 +23,25 @@ impl ResponseGenerationPass {
     fn format_topic(&self, topic: &Topic) -> String {
         match topic {
             Topic::Greeting => "打招呼",
-            Topic::Family => "家庭",
-            Topic::Work => "工作",
             Topic::Study => "学习",
+            Topic::Work => "工作",
             Topic::Relationship => "人际关系",
+            Topic::Family => "家庭",
+            Topic::Health => "健康",
+            Topic::Hobby => "兴趣爱好",
             Topic::SelfIdentity => "自我认知",
-            Topic::Aspiration => "理想抱负",
-            Topic::TimeRelated => "时间相关",
+            Topic::Aspiration => "理想",
+            Topic::TimeRelated => "时间",
             Topic::Comparison => "比较",
             Topic::LifeStyle => "生活方式",
-            Topic::Health => "健康",
+            Topic::MentalHealth => "心理健康",
+            Topic::EmotionalCrisis => "情感危机",
+            Topic::SuicidalThought => "自杀倾向",
             Topic::PhysicalSymptom => "身体症状",
             Topic::Finance => "财务",
-            Topic::Career => "职业发展",
-            Topic::Hobby => "兴趣爱好",
-            Topic::Question => "疑问",
+            Topic::Career => "职业",
+            Topic::Future => "未来",
+            Topic::Question => "问题",
             Topic::General => "这件事",
         }.to_string()
     }
@@ -230,29 +234,48 @@ impl DialoguePass for ResponseGenerationPass {
                     response = response.replace("{emotional_topic}", &emotional_topic);
                 }
 
-                // 常规替换
-                if let Some(emotion) = &context.emotion {
-                    response = response.replace("{emotion}", &self.format_emotion(emotion));
-                }
-                if let Some(emotion_intensity) = &context.emotion_intensity {
-                    response = response.replace("{emotion_intensity}", &self.format_emotion_intensity(emotion_intensity));
-                }
-                // 使用topics集合中的第一个主题进行替换
-                if let Some(topic) = context.topics.iter().next() {
-                    response = response.replace("{topic}", &self.format_topic(topic));
-                }
-                if let Some(structure_type) = &context.structure_type {
-                    response = response.replace("{structure_type}", &self.format_structure_type(structure_type));
-                }
-                if let Some(time_frame) = &context.time_frame {
-                    response = response.replace("{time_frame}", &self.format_time_frame(time_frame));
-                }
-                if let Some(relation_type) = &context.relation_type {
-                    response = response.replace("{relation_type}", &self.format_relation_type(relation_type));
-                }
-                if let Some(key_phrase) = context.key_phrases.last() {
-                    response = response.replace("{key_phrase}", key_phrase);
-                }
+                // 常规替换 - 为所有可能的占位符提供默认值
+                let emotion_intensity = context.emotion_intensity
+                    .as_ref()
+                    .map(|i| self.format_emotion_intensity(i))
+                    .unwrap_or_else(|| "".to_string());
+                response = response.replace("{emotion_intensity}", &emotion_intensity);
+
+                let emotion = context.emotion
+                    .as_ref()
+                    .map(|e| self.format_emotion(e))
+                    .unwrap_or_else(|| "困扰".to_string());
+                response = response.replace("{emotion}", &emotion);
+
+                let topic = context.topics.iter()
+                    .next()
+                    .map(|t| self.format_topic(t))
+                    .unwrap_or_else(|| "这件事".to_string());
+                response = response.replace("{topic}", &topic);
+
+                let structure_type = context.structure_type
+                    .as_ref()
+                    .map(|s| self.format_structure_type(s))
+                    .unwrap_or_else(|| "这种".to_string());
+                response = response.replace("{structure_type}", &structure_type);
+
+                let time_frame = context.time_frame
+                    .as_ref()
+                    .map(|t| self.format_time_frame(t))
+                    .unwrap_or_else(|| "现在".to_string());
+                response = response.replace("{time_frame}", &time_frame);
+
+                let relation_type = context.relation_type
+                    .as_ref()
+                    .map(|r| self.format_relation_type(r))
+                    .unwrap_or_else(|| "这种情况".to_string());
+                response = response.replace("{relation_type}", &relation_type);
+
+                let key_phrase = context.key_phrases
+                    .last()
+                    .cloned()
+                    .unwrap_or_else(|| "这个问题".to_string());
+                response = response.replace("{key_phrase}", &key_phrase);
                 
                 context.selected_response = Some(response);
                 return context;

@@ -36,6 +36,24 @@ impl Eliza {
     }
 
     pub fn respond(&self, input: String) -> String {
+        // 处理特殊输入
+        match input.trim() {
+            "你好" => return "你好！我是 Eliza，一个心理咨询助手。很高兴见到你，让我们开始对话吧。".to_string(),
+            "谢谢" | "谢谢你" | "谢谢你的倾听" => return "不用谢，能帮助到你我很开心。如果还有什么想聊的，我随时都在。".to_string(),
+            "再见" | "拜拜" | "goodbye" | "bye" => return "再见，希望我们的对话对你有帮助。如果需要，随时都可以回来找我。".to_string(),
+            _ => {}
+        }
+
+        // 检查自杀倾向相关的关键词
+        if input.contains("自杀") || input.contains("想死") || input.contains("活不下去") {
+            return "我能感受到你现在非常痛苦。生命是宝贵的，让我们一起寻求专业帮助。你可以拨打免费心理咨询热线：400-161-9995。我们也可以继续聊聊，说说具体发生了什么。".to_string();
+        }
+
+        // 检查身体症状
+        if input.contains("头疼") || input.contains("头痛") || input.contains("失眠") || input.contains("睡不着") {
+            return "我注意到你提到了身体不适。作为心理治疗师，我建议你及时就医检查。同时，我们可以聊聊这些症状给你带来的困扰，以及如何调适心理状态。".to_string();
+        }
+
         // 创建对话上下文
         let mut context = DialogueContext::new(input);
 

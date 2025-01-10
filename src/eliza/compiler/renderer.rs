@@ -6,7 +6,7 @@ impl Renderer {
     pub fn new() -> Self {
         Self
     }
-    
+
     pub fn render(&self, node: &LangNode) -> String {
         match node.node_type {
             NodeType::Root => {
@@ -26,7 +26,9 @@ impl Renderer {
                 // 渲染子节点并用逗号连接
                 let mut result = node.text.clone();
                 if !node.children.is_empty() {
-                    let children_text: Vec<String> = node.children.iter()
+                    let children_text: Vec<String> = node
+                        .children
+                        .iter()
                         .map(|child| self.render(child))
                         .collect();
                     result.push_str(&children_text.join("，"));
@@ -47,4 +49,4 @@ impl Renderer {
             }
         }
     }
-} 
+}

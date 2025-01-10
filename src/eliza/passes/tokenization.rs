@@ -1,6 +1,6 @@
-use jieba_rs::Jieba;
 use super::DialoguePass;
 use crate::eliza::context::DialogueContext;
+use jieba_rs::Jieba;
 
 pub struct TokenizationPass {
     jieba: Jieba,
@@ -22,7 +22,9 @@ impl DialoguePass for TokenizationPass {
         }
 
         // 对输入进行分词
-        let tokens: Vec<String> = self.jieba.cut(&context.input, false)
+        let tokens: Vec<String> = self
+            .jieba
+            .cut(&context.input, false)
             .into_iter()
             .map(String::from)
             .collect();
@@ -31,4 +33,4 @@ impl DialoguePass for TokenizationPass {
         context.tokens = tokens;
         context
     }
-} 
+}

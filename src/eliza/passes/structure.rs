@@ -1,7 +1,7 @@
-use regex::Regex;
 use super::DialoguePass;
 use crate::eliza::context::DialogueContext;
 use crate::eliza::types::StructureType;
+use regex::Regex;
 
 pub struct StructurePass {
     structure_patterns: Vec<(StructureType, Vec<Regex>)>,
@@ -103,4 +103,4 @@ impl DialoguePass for StructurePass {
 
         context
     }
-} 
+}

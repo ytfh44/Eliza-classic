@@ -1,7 +1,7 @@
-use regex::Regex;
 use super::DialoguePass;
 use crate::eliza::context::DialogueContext;
-use crate::eliza::types::{ResponseType, Topic, Emotion};
+use crate::eliza::types::{Emotion, ResponseType, Topic};
+use regex::Regex;
 
 pub struct ResponseTypePass {
     crisis_patterns: Vec<Regex>,
@@ -20,13 +20,18 @@ impl ResponseTypePass {
             r"(?i)不想活了",
             r"(?i)活着好累",
             r"(?i)好想永远睡去",
-        ].into_iter().map(|p| Regex::new(p).unwrap()).collect();
+        ]
+        .into_iter()
+        .map(|p| Regex::new(p).unwrap())
+        .collect();
 
         Self { crisis_patterns }
     }
 
     fn is_crisis_situation(&self, input: &str) -> bool {
-        self.crisis_patterns.iter().any(|pattern| pattern.is_match(input))
+        self.crisis_patterns
+            .iter()
+            .any(|pattern| pattern.is_match(input))
     }
 
     fn select_response_type(&self, context: &DialogueContext) -> ResponseType {
@@ -93,4 +98,4 @@ impl DialoguePass for ResponseTypePass {
 
         context
     }
-} 
+}

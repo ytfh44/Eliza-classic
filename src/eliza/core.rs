@@ -1,18 +1,10 @@
-use jieba_rs::Jieba;
 use crate::eliza::context::DialogueContext;
 use crate::eliza::passes::{
-    DialoguePass,
-    TokenizationPass,
-    EmotionPass,
+    DialoguePass, EmotionIntensityPass, EmotionPass, ReferencePass, RelationPass,
+    ResponseGenerationPass, ResponseTypePass, StructurePass, TimeFramePass, TokenizationPass,
     TopicPass,
-    ResponseTypePass,
-    ReferencePass,
-    ResponseGenerationPass,
-    StructurePass,
-    TimeFramePass,
-    EmotionIntensityPass,
-    RelationPass,
 };
+use jieba_rs::Jieba;
 
 pub struct Eliza {
     tokenization_pass: TokenizationPass,
@@ -78,6 +70,8 @@ impl Eliza {
         context = self.response_generation_pass.process(context);
 
         // 返回生成的回应
-        context.selected_response.unwrap_or_else(|| "我不太明白，能换个方式说明吗？".to_string())
+        context
+            .selected_response
+            .unwrap_or_else(|| "我不太明白，能换个方式说明吗？".to_string())
     }
-} 
+}

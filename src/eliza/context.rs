@@ -1,8 +1,7 @@
-use std::collections::{HashMap, HashSet};
 use crate::eliza::types::{
-    Emotion, Topic, ResponseType, StructureType,
-    TimeFrame, EmotionIntensity, RelationType,
+    Emotion, EmotionIntensity, RelationType, ResponseType, StructureType, TimeFrame, Topic,
 };
+use std::collections::{HashMap, HashSet};
 
 pub struct DialogueContext {
     pub input: String,
@@ -34,4 +33,4 @@ impl DialogueContext {
             selected_response: None,
         }
     }
-} 
+}

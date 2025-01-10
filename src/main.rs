@@ -8,8 +8,12 @@ use eliza::compiler::transforms::{
     TransformConfig,
     TransformPipeline,
 };
+use std::io::{self, Write};
 
-fn main() {
+fn main() -> io::Result<()> {
+    // 获取命令行参数
+    let args: Vec<String> = std::env::args().collect();
+    
     // 创建转换管线
     let mut pipeline = TransformPipeline::new();
     
@@ -20,8 +24,17 @@ fn main() {
     
     // 创建 Eliza 实例
     let eliza = Eliza::new();
+
+    // 检查是否有命令行参数
+    if args.len() > 1 {
+        // 非对话模式：处理单句输入
+        let input = args[1..].join(" ");
+        let response = eliza.respond(input);
+        println!("{}", response);
+        return Ok(());
+    }
     
-    // 打印欢迎语
+    // 对话模式
     println!("你好！我是 Eliza，一个心理咨询聊天机器人。");
     println!("你可以和我分享任何困扰或者想法，我会尽力帮助你。");
     println!("如果你想结束对话，请输入 'quit' 或 'exit'。");
@@ -46,4 +59,5 @@ fn main() {
         // 输出回应
         println!("{}", response);
     }
-}
+    Ok(())
+} 

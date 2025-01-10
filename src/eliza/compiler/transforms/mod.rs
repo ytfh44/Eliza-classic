@@ -1,5 +1,5 @@
-use crate::eliza::types::{Emotion, EmotionIntensity, Topic, ResponseType};
 use crate::eliza::compiler::lang_node::LangNode;
+use crate::eliza::types::{Emotion, EmotionIntensity, ResponseType, Topic};
 
 #[derive(Clone)]
 pub struct TransformConfig {
@@ -25,13 +25,13 @@ pub trait Transform {
     fn transform(&self, node: &LangNode, config: &TransformConfig) -> LangNode;
 }
 
+pub mod clause_generator;
 pub mod emotion_adjuster;
 pub mod response_generator;
-pub mod clause_generator;
 
+pub use clause_generator::ClauseGenerator;
 pub use emotion_adjuster::EmotionAdjuster;
 pub use response_generator::ResponseGenerator;
-pub use clause_generator::ClauseGenerator;
 
 pub struct TransformPipeline {
     transforms: Vec<Box<dyn Transform>>,
@@ -50,12 +50,12 @@ impl TransformPipeline {
 
     pub fn transform(&self, node: &LangNode, config: &TransformConfig) -> LangNode {
         let mut result = node.clone();
-        
+
         for transform in &self.transforms {
             println!("Applying transform: {}", transform.name());
             result = transform.transform(&result, config);
         }
-        
+
         result
     }
-} 
+}

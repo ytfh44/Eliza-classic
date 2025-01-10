@@ -1,24 +1,24 @@
+use super::word_patterns::{self, RelationType, TokenInfo, WordType};
 use std::collections::HashMap;
-use super::word_patterns::{self, TokenInfo, WordType, RelationType};
 
 /// 语法节点类型
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum NodeType {
     // 句子级别
-    Root,           // 根节点
-    MainClause,     // 主句
-    SubClause,      // 从句
-    Response,       // 响应节点
-    Transition,     // 转换节点
-    
+    Root,       // 根节点
+    MainClause, // 主句
+    SubClause,  // 从句
+    Response,   // 响应节点
+    Transition, // 转换节点
+
     // 语法成分
-    Subject,        // 主语
-    Predicate,      // 谓语
-    Object,         // 宾语
-    Attribute,      // 定语
-    Adverbial,      // 状语
-    Complement,     // 补语
-    
+    Subject,    // 主语
+    Predicate,  // 谓语
+    Object,     // 宾语
+    Attribute,  // 定语
+    Adverbial,  // 状语
+    Complement, // 补语
+
     // 词性节点
     Word(WordType), // 词性节点
 }
@@ -80,7 +80,7 @@ impl LangNodeBuilder {
     /// 构建语法树
     pub fn build(self) -> LangNode {
         let mut root = LangNode::new(NodeType::Root, self.text.clone());
-        
+
         // 分析从句
         let clauses = self.split_clauses();
         if clauses.is_empty() {
@@ -96,21 +96,21 @@ impl LangNodeBuilder {
                     let main = self.build_clause(last_end, split.start, None);
                     root.add_child(main);
                 }
-                
+
                 // 从句部分
                 let sub = self.build_clause(split.start, split.end, Some(split.relation));
                 root.add_child(sub);
-                
+
                 last_end = split.end;
             }
-            
+
             // 处理最后一个主句部分
             if last_end < self.tokens.len() {
                 let main = self.build_clause(last_end, self.tokens.len(), None);
                 root.add_child(main);
             }
         }
-        
+
         root
     }
 
@@ -118,24 +118,24 @@ impl LangNodeBuilder {
     fn split_clauses(&self) -> Vec<ClauseSplit> {
         let mut splits = Vec::new();
         let mut current_split: Option<ClauseSplit> = None;
-        
+
         // 遍历所有token，寻找从句标记
         for (i, token) in self.tokens.iter().enumerate() {
             if let Some(relation) = &token.relation_type {
                 match relation {
                     // 从句开始标记
-                    RelationType::Condition |
-                    RelationType::Causation |
-                    RelationType::Purpose |
-                    RelationType::Concession |
-                    RelationType::Hypothesis => {
+                    RelationType::Condition
+                    | RelationType::Causation
+                    | RelationType::Purpose
+                    | RelationType::Concession
+                    | RelationType::Hypothesis => {
                         current_split = Some(ClauseSplit {
                             start: i,
-                            end: i + 1,  // 临时设置，会在找到对应词时更新
+                            end: i + 1, // 临时设置，会在找到对应词时更新
                             relation: relation.clone(),
                         });
-                    },
-                    
+                    }
+
                     // 从句结束标记
                     _ => {
                         if let Some(split) = &mut current_split {
@@ -150,17 +150,17 @@ impl LangNodeBuilder {
                 }
             }
         }
-        
+
         splits
     }
 
     /// 检查是否是匹配的结束词
     fn is_matching_end(&self, end: &RelationType, start: &RelationType) -> bool {
         match (start, end) {
-            (RelationType::Condition, RelationType::Predicate) => true,  // 如果...就...
-            (RelationType::Causation, RelationType::Causation) => true,  // 因为...所以...
-            (RelationType::Purpose, RelationType::Predicate) => true,    // 为了...而...
-            (RelationType::Concession, RelationType::Contrast) => true,  // 虽然...但是...
+            (RelationType::Condition, RelationType::Predicate) => true, // 如果...就...
+            (RelationType::Causation, RelationType::Causation) => true, // 因为...所以...
+            (RelationType::Purpose, RelationType::Predicate) => true,   // 为了...而...
+            (RelationType::Concession, RelationType::Contrast) => true, // 虽然...但是...
             (RelationType::Hypothesis, RelationType::Predicate) => true, // 假如...就...
             _ => false,
         }
@@ -173,29 +173,29 @@ impl LangNodeBuilder {
             .map(|t| t.text.clone())
             .collect::<Vec<_>>()
             .join("");
-            
+
         let node_type = match relation {
             Some(_) => NodeType::SubClause,
             None => NodeType::MainClause,
         };
-        
+
         let mut node = LangNode::new(node_type, text);
         node.tokens = self.tokens[start..end].to_vec();
         if let Some(rel) = relation {
             node.set_relation(rel);
         }
-        
+
         // 分析句子成分
         self.analyze_components(&mut node);
-        
+
         node
     }
 
     /// 分析句子成分
     fn analyze_components(&self, node: &mut LangNode) {
         let mut current_component: Option<LangNode> = None;
-        let tokens = node.tokens.clone();  // 克隆tokens避免借用冲突
-        
+        let tokens = node.tokens.clone(); // 克隆tokens避免借用冲突
+
         for token in &tokens {
             match token.word_type {
                 WordType::Pronoun | WordType::Noun => {
@@ -206,7 +206,7 @@ impl LangNodeBuilder {
                         subject.tokens.push(token.clone());
                         current_component = Some(subject);
                     }
-                },
+                }
                 WordType::Verb => {
                     // 谓语部分
                     if let Some(comp) = current_component.take() {
@@ -215,7 +215,7 @@ impl LangNodeBuilder {
                     let mut predicate = LangNode::new(NodeType::Predicate, token.text.clone());
                     predicate.tokens.push(token.clone());
                     node.add_child(predicate);
-                },
+                }
                 _ => {
                     // 其他成分暂时简单处理
                     if let Some(comp) = &mut current_component {
@@ -225,10 +225,10 @@ impl LangNodeBuilder {
                 }
             }
         }
-        
+
         // 添加最后一个未处理的成分
         if let Some(comp) = current_component {
             node.add_child(comp);
         }
     }
-} 
+}

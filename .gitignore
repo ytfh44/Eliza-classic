@@ -1,1 +1,4 @@
 /target
+/test_results/
+*.log
+/bloopers.md
